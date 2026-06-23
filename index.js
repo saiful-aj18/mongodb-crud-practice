@@ -11,7 +11,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// ১. এখানে পাসওয়ার্ড ডায়নামিক করা হয়েছে (নিশ্চিত হোন আপনার .env ফাইলে DB_PASS বা সঠিক নাম আছে)
+
 const uri = `mongodb+srv://saiful:${process.env.DB_PASS}@cluster0.liwdjha.mongodb.net/?appName=Cluster0`;
 
 const client = new MongoClient(uri, {
@@ -88,6 +88,20 @@ async function run() {
     app.get("/students/sort/department", async (req, res) => {
       const result = await studentsCollection.find().sort({
          department: 1 }).toArray();
+      res.send(result);
+    });
+
+    app.put("/students/:id", async (req, res) => {
+      const id = req.params.id;
+      const updatedData = req.body;
+
+      const result = await studentsCollection.updateOne(
+        { _id: new ObjectId(id) },
+        {
+          $set: updatedData
+        }
+      );
+
       res.send(result);
     });
 
